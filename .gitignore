@@ -1,0 +1,13 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+# Node / Vite
+node_modules/
+dist/
+# Secrets
+.env
+# Rapports générés par le pipeline
+reports/

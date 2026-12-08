@@ -1,0 +1,10 @@
+# Configuration Gitleaks : règles par défaut + exceptions pour les faux identifiants
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Mots de passe factices des tests et valeurs à remplacer des modèles .env"
+paths = [
+  '''backend/tests/''',
+  '''\.env\.example$''',
+]

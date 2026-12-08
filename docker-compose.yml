@@ -1,0 +1,43 @@
+# Lancement : docker compose up -d --build   (après avoir créé le fichier .env)
+name: ensaf
+
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Definir MYSQL_ROOT_PASSWORD dans .env}
+      MYSQL_DATABASE: reclamations_db
+      MYSQL_USER: reclamations_app
+      MYSQL_PASSWORD: ${MYSQL_APP_PASSWORD:?Definir MYSQL_APP_PASSWORD dans .env}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+    # Pas de "ports:" : la base n'est joignable que par l'application
+
+  app:
+    build: .
+    image: ensaf-reclamations:latest
+    environment:
+      MYSQL_HOST: mysql
+      MYSQL_USER: reclamations_app
+      MYSQL_PASSWORD: ${MYSQL_APP_PASSWORD}
+      MYSQL_DATABASE: reclamations_db
+      SECRET_KEY: ${SECRET_KEY:?Definir SECRET_KEY dans .env}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:?Definir ADMIN_EMAIL dans .env}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Definir ADMIN_PASSWORD dans .env}
+    ports:
+      - "8080:5000"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    restart: unless-stopped
+
+volumes:
+  mysql_data:

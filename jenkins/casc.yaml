@@ -1,0 +1,35 @@
+# Configuration de Jenkins "as code" : rien à cliquer au premier démarrage.
+jenkins:
+  systemMessage: "ENSAF Réclamations - pipeline DevSecOps"
+  numExecutors: 2
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: "${JENKINS_ADMIN_ID:-admin}"
+          password: "${JENKINS_ADMIN_PASSWORD}"
+  authorizationStrategy:
+    loggedInUsersCanDoAnything:
+      allowAnonymousRead: false
+
+unclassified:
+  location:
+    url: "http://localhost:8081/"
+
+# Le job du pipeline est créé automatiquement (il lit le Jenkinsfile du dépôt Git)
+jobs:
+  - script: |
+      pipelineJob('ensaf-reclamations') {
+        description('Pipeline DevSecOps : secrets, SAST, dépendances, tests, build, Trivy, déploiement, ZAP')
+        definition {
+          cpsScm {
+            scm {
+              git {
+                remote { url('${GIT_REPO_URL}') }
+                branch('*/${GIT_BRANCH:-main}')
+              }
+            }
+            scriptPath('Jenkinsfile')
+          }
+        }
+      }
