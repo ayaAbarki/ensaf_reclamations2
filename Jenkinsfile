@@ -1,12 +1,4 @@
 // Pipeline DevSecOps - ENSAF Réclamations
-//
-// Jenkins tourne dans un conteneur et pilote le Docker de la machine hôte.
-// Chaque outil de sécurité est lancé dans son propre conteneur : rien à installer.
-// "--volumes-from jenkins" donne à ces conteneurs l'accès au code (workspace).
-//
-// Les analyses de sécurité (Gitleaks, Bandit, pip-audit, npm audit, Trivy, ZAP) ne
-// bloquent pas le pipeline : un problème le marque UNSTABLE (orange) et les rapports
-// sont archivés dans "Artifacts". Les tests, le build et le déploiement sont bloquants.
 
 pipeline {
     agent any
@@ -52,6 +44,7 @@ pipeline {
 
         stage('SAST + dépendances') {
             parallel {
+                // Bandit analyse notre code Python
                 stage('Python : Bandit + pip-audit') {
                     steps {
                         catchError(buildResult: 'UNSTABLE', stageResult: 'UNSTABLE') {
@@ -66,6 +59,7 @@ pipeline {
                         }
                     }
                 }
+                //cherchent les bibliothèques vulnérables
                 stage('JavaScript : npm audit') {
                     steps {
                         catchError(buildResult: 'UNSTABLE', stageResult: 'UNSTABLE') {
@@ -115,12 +109,14 @@ pipeline {
         }
 
         stage('Build image Docker') {
+            // Construit l'image de l'application
             steps {
                 sh 'docker compose build app'
             }
         }
 
         stage('Scan image (Trivy)') {
+            // Analyse l'image Docker pour détecter les vulnérabilités
             steps {
                 catchError(buildResult: 'UNSTABLE', stageResult: 'UNSTABLE') {
                     sh '''
@@ -148,6 +144,7 @@ pipeline {
         }
 
         stage('DAST (OWASP ZAP)') {
+            // Attaque l'application déployée pour trouver des failles de configuration
             steps {
                 catchError(buildResult: 'UNSTABLE', stageResult: 'UNSTABLE') {
                     sh '''

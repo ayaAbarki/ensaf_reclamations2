@@ -4,6 +4,32 @@ Application de dépôt et de suivi des réclamations (étudiant, agent, administ
 livrée avec un pipeline **Jenkins** qui teste, analyse la sécurité, construit l'image
 **Docker**, déploie l'application et lance un scan dynamique **OWASP ZAP**.
 
+## Aperçu de l'application
+
+### Connexion
+Page d'accueil commune aux trois rôles. Les comptes sont créés par l'administration de l'école.
+
+![Page de connexion](captures/connexion.png)
+
+### Espace étudiant
+L'étudiant suit l'avancement de sa réclamation (Déposée, En cours, Résolue) et lit la réponse de l'administration.
+
+![Suivi d'une réclamation côté étudiant](captures/etudiant-suivi.png)
+
+### Espace agent
+La file des réclamations est triée par ancienneté, avec un compteur de jours d'attente (J+9) et une recherche par étudiant.
+
+![File des réclamations côté agent](captures/agent-file.png)
+
+L'agent change le statut et rédige la réponse. Une réponse est obligatoire pour passer en « Résolue ».
+
+![Traitement d'une réclamation](captures/agent-traitement.png)
+
+### Espace administrateur
+L'administrateur crée les comptes, change les rôles et désactive les utilisateurs.
+
+![Gestion des comptes](captures/admin-comptes.png)
+
 ## Ce qui a été simplifié
 
 | Avant | Maintenant |
@@ -18,6 +44,7 @@ livrée avec un pipeline **Jenkins** qui teste, analyse la sécurité, construit
 ```
 backend/            API Flask (app/), tests pytest (tests/)
 frontend/           Interface React (Vite)
+captures/           Captures d'écran de l'application
 Dockerfile          Image unique : compile React puis l'embarque dans l'image Python
 docker-compose.yml  MySQL + app  ->  http://localhost:8080
 Jenkinsfile         Pipeline DevSecOps

@@ -1,10 +1,9 @@
-# Lancement : docker compose up -d --build   (dans ce dossier, après avoir créé jenkins/.env)
 name: ensaf-jenkins
 
 services:
   jenkins:
     build: .
-    container_name: jenkins          # le Jenkinsfile utilise ce nom (--volumes-from jenkins)
+    container_name: jenkins          
     user: root                       # nécessaire pour utiliser le socket Docker de l'hôte (usage local)
     env_file: .env
     ports:
